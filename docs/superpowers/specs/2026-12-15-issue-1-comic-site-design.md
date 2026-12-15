@@ -75,7 +75,7 @@ Picked on the design-options canvas (https://claude.ai/artifact/JVZzCkaUHqArJkE2
 | Ink line | **L2 Boiling line** | Ink outlines redraw with a small wobble about 8 times a second (shader noise reseeded every ~120ms); frozen under reduced motion |
 | Cover layout | **A Classic newsstand cover** | Trade dress across the top, the ransom masthead, figure centred, the cover line in a tilted caption box bottom-left, the barcode (links to GitHub) bottom-right |
 | Krackle | **K1 Classic Kirby or K3 Cosmic negative: decide at the end** | Build both as presets of one krackle system with a dev-only switch (`?krackle=k1` / `k3`). Each preset is recoloured per theme (board 7 shows all four) |
-| Page-turn burst (K4) | **Open** | Ask Vihaan before T5.5 |
+| Page-turn burst (K4) | **No** ("it'll get repetitive and annoying") | No burst on page turns. The same reason rules out the krackle burst too; see §8.5 |
 
 **Theme C (Xerox Zine) tokens:** `--copy-paper #FAFAF7`, `--toner #000000`, `--fluoro #FF2E88`, `--safety #FFE100`, `--copy-grey #8C8C8C`, `--mask #E0261B`. Readable: toner on paper 20.1, toner on yellow 16.0, toner on pink 6.0. Titles only: pink on paper 3.3, grey on paper 3.2. In theme C the hero art is shown as a photocopy (greyscale, high contrast, pink multiply).
 
@@ -312,12 +312,12 @@ A single panel: "You fell between panels." plus a "Back to the cover" button. Th
 - **Camera keyframes** (position, look-at target, FOV) for each page are defined in `src/three/rig/keyframes.ts`. The camera moves with Catmull-Rom interpolation between keyframes, damped with `lerp` 0.08.
 - **Page boundaries:** the DOM `<section>`s report their ranges with IntersectionObserver, and the rig uses those ranges, so layout changes never get out of sync with the camera.
 
-### 8.5 Page-turn gutter transition
-Between pages, during the scroll range that crosses each page boundary (the last 15% of one page and the first 15% of the next):
-- A krackle burst expands from the gutter.
-- An ink wipe crosses the screen (a mask shader with an ink-brush edge texture, A09b).
-- The camera does a small roll of ±2°.
-- It's fully scrubbable: scrolling back plays it in reverse.
+### 8.5 Page-turn gutter transition (revised: no K4 burst)
+Vihaan ruled out the impact burst because it would repeat at every page turn. The same goes for anything else that fires the same way each time, so page turns stay quiet:
+- The camera glides between page keyframes (§8.4) and the krackle field drifts with it. There's no burst and no full-screen wipe.
+- The ink outlines "boil" a bit harder while the camera is moving, then settle back.
+- Speed lines appear only when the reader scrolls fast (velocity-driven), so they answer what the reader does instead of firing on every turn.
+- It's fully scrubbable, and reduced motion turns all of it off.
 
 ### 8.6 Per-page 3D backdrops
 | Page | Backdrop | Status |
@@ -486,7 +486,7 @@ One line each, from the current README and the repo descriptions: OpsManCTF (a B
 2. **Bedridden Riot:** it stays hidden until you say yes; it's a one-flag change.
 3. ~~Name on the cover~~ **Answered:** "Vihaan Thatiparthi" (the full name). The masthead and `<title>` use the full name.
 4. ~~Contact email~~ **Answered:** vihaanreddy7819@gmail.com.
-9. ~~Look and feel~~ **Answered:** see §4.0. Still open: K1 or K3 (at the end), and K4 for page turns.
+9. ~~Look and feel~~ **Answered:** see §4.0. Still open: K1 or K3 (at the end). K4: no.
 5. **Bookshelf:** keep it (terminal-only), or add a "Reading pile" sticker on Current Arc with what you're reading now?
 6. **Domain:** stay on GitHub Pages under `/ThatTerm`, or use a custom domain (which removes the basePath)?
 7. **Copy:** will you rewrite the *(draft)* lines yourself, or edit Claude's drafts?

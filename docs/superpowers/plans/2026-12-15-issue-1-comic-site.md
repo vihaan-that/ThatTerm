@@ -134,7 +134,7 @@
 ## Phase 5: Scenes (Claude; T5.3 and T5.4 are Antigravity candidates once T4 is merged)
 
 ### T5.1 Kirby krackle
-- [ ] Implement §8.3 (instanced SDF circles, clusters along curves, power-law sizes, pointer repel, burst API `krackle.burst(origin)`), with tier counts 2,500/1,200/400/static.
+- [ ] Implement §8.3 (instanced SDF circles, clusters along curves, power-law sizes, pointer repel, no burst API), with tier counts 2,500/1,200/400/static.
 
 ### T5.2 Hero
 - [ ] §8.1 layers, depth displacement, lightning shader, eye blink, and the load sequence (pencil → ink → flats → halftone over about 1.6s, once per session, skipped under reduced motion).
@@ -147,7 +147,7 @@
 - [ ] §8.6 SHOULD rows; the low tier uses the CSS versions.
 
 ### T5.5 Gutter transitions
-- [ ] §8.5: ink wipe (A09b), krackle burst, ±2° roll; scrubbable; speed lines from the store's `velocity`.
+- [ ] §8.5 (revised): no burst, no wipe. The ink boils harder while the camera moves; speed lines come only from the store's `velocity`; scrubbable. Playwright: scrolling through all pages at normal speed draws no speed-line overlay.
 
 ## Phase 6: Terminal drawer (Antigravity candidate; Claude ports the engine)
 **Branch:** `issue-1/terminal`. **Owns:** `src/features/terminal/*`, `tools/ascii/*`.
