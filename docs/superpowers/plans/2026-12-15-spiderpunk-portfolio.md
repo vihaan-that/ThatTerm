@@ -1,3 +1,5 @@
+> **Superseded (2026-12-15)** by `docs/superpowers/plans/2026-12-15-issue-1-comic-site.md`. The direction changed to a three.js comic-issue site; content decisions carry over.
+
 # Spider-Punk Portfolio Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

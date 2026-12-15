@@ -1,3 +1,5 @@
+> **Superseded (2026-12-15)** by `docs/superpowers/specs/2026-12-15-issue-1-comic-site-design.md`. The direction changed to a three.js comic-issue site; content decisions carry over.
+
 # ThatTerm: Spider-Punk reskin and content refresh
 
 ## Intent
