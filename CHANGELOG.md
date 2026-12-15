@@ -8,6 +8,7 @@ The site becomes a single comic book issue about Vihaan, built in three.js. Spec
 
 ### Added
 - A scrolling comic issue with six pages: Cover, Origin, Powers, Current Arc, Back Issues, and a Letters Page (contact).
+- A theme switch between Spider-Punk and Xerox Zine, remembered between visits.
 - A 2.5D Spider-Punk hero built from layered art with pointer parallax, a depth map and flickering lightning (a credited tribute; the art is © Marvel).
 - Comic rendering: ink-outline, halftone, print-grain and speed-line post-processing effects.
 - A Kirby krackle particle system, with page-turn transitions in the gutters.
@@ -22,7 +23,7 @@ The site becomes a single comic book issue about Vihaan, built in three.js. Spec
 
 ### Changed
 - Next 12 → Next 16 (App Router, static export); React 18 → 19; Node 16/20 → 24 in local development and CI.
-- Design: Nord colours → the Spider-Punk palette (sky blue, mask red, voltage yellow, paper, jacket grey, ink); type is now Dela Gothic One and Shantell Sans, with Hack kept for the terminal.
+- Design: Nord colours → two switchable themes, Spider-Punk (sky blue, mask red, voltage yellow, paper, ink) and Xerox Zine (copy paper, toner, fluoro pink, safety yellow); a ransom-note masthead, Dela Gothic One titles and Shantell Sans text, with Hack kept for the terminal; fine Ben-Day halftone, boiling ink lines, misregistered print and tilted panels with hard shadows.
 - The terminal prompt is now `visitor@SpiderPunk:$`; the terminal moves from the main screen into a drawer.
 - All copy moves into one typed content file (`content/issue.ts`) shared by the pages and the terminal.
 - The README is rewritten for the current interests and projects.
