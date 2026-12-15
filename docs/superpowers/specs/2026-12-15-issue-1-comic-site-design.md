@@ -111,7 +111,7 @@ Clicking the laptop moves the camera to the screen and ThatTerm fills it, workin
 - **Phones:** the room is a pannable view with tap targets of at least 44px; panels open full-width from the bottom.
 
 ### 3.7 Open (flow)
-- **The room build:** a fully modelled 3D room, a 2.5D illustrated room, or a hybrid. This decides most of the asset work.
+- **The room build: a bake-off (Vihaan, 2026-12-15).** Not 3D. The room is a flat comic illustration made two ways from one shared brief (`docs/superpowers/specs/room/room-brief.md`): (1) a one-shot three.js generation from `room/prompt-threejs.md`, and (2) a Nano Banana painting using the consistency-first workflow in `room/prompt-nanobanana.md`. Both meet the same `createRoom` API, so either plugs into the site; Vihaan compares them on the local server.
 - **Working previews** per project: undecided; the panels ship with drawn art first.
 - The final object list, and first-person panel copy for each object.
 
