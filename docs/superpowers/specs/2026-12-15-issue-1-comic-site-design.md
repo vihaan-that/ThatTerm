@@ -19,8 +19,8 @@ Vihaan has changed: their hobbies, their interests, and how they want to present
 
 The new site is **a single comic book issue about Vihaan**: *ISSUE #1*. It's drawn in the visual language of Spider-Punk (their idol: comic blue, mask red, voltage-yellow scribbles, black ink, a grey studded jacket) and of the comics they read now (**DC's Absolute line**: heavy blacks, brutal shapes, energy). Jack Kirby's **Kirby krackle** is the signature effect. It's built in three.js so the comic feels alive: inked, halftoned and moving, but still readable like a page.
 
-### Audience and primary job *(Claude's call; confirm in §16)*
-- **Who visits:** collaborators and labs (EEG/neuro, music tech), recruiters who follow the résumé link, and creative peers (art, fashion, comics).
+### Audience and primary job
+- **Who visits:** everyone (Vihaan, 2026-12-15): friends, creative peers, collaborators and recruiters alike. No group is privileged, so the résumé stays on the Letters page.
 - **Primary job:** within 30 seconds a visitor should feel who Vihaan is, see what they're working on now, and be able to reach them.
 - **Secondary job:** reward the curious. The terminal (`~`) stays as a secret, along with the easter eggs.
 
@@ -61,6 +61,8 @@ The new site is **a single comic book issue about Vihaan**: *ISSUE #1*. It's dra
 - Page numbers are real (it's a sequence), so a page counter is justified.
 
 ## 4. Design tokens
+
+> **PENDING: Vihaan designs the look.** Everything in §4 (colour, type, ink, halftone, krackle, cover layout) is a placeholder until Vihaan picks from the design-options canvas (https://claude.ai/artifact/JVZzCkaUHqArJkE21Hn32m). Their picks replace this section.
 
 ### 4.1 Colour (roles are rules, not suggestions)
 | Token | Hex | Role |
@@ -136,7 +138,7 @@ Desktop ≥ 1024px, tablet 640–1023, mobile < 640. Every page is at least `100
 └──────────────────────────────────────────────────────────────┘
 ```
 - **Trade dress (DOM):** issue number, month, price gag, a corner box (an inset of the mask's eye), and a barcode that links to GitHub.
-- **Masthead:** "VIHAAN" in Dela Gothic, fluid size, with a paper stroke and an ink shadow. It's real text (`<h1>`), not an image.
+- **Masthead:** "VIHAAN THATIPARTHI" (typeface pending, §4), fluid size, with a paper stroke and an ink shadow. It's real text (`<h1>`), not an image.
 - **3D hero (§8.1):** the panel split into layers in depth (sky → lightning → figure → jacket foreground), with pointer parallax and a krackle field.
 - **Cover line** *(draft)*: shown above.
 - **Scroll cue:** "turn the page", with a small corner-curl that peels a little on hover.
@@ -231,7 +233,7 @@ Desktop ≥ 1024px, tablet 640–1023, mobile < 640. Every page is at least `100
 │  Shantell Sans (OFL). Built by Vihaan with Claude Code.      │
 └──────────────────────────────────────────────────────────────┘
 ```
-- The contact buttons are real links. The email link is a `mailto:` to the address in `config.json` (`vihaanreddy.t22@iiits.in`, *confirm it's still current*, §16).
+- The contact buttons are real links. The email link is a `mailto:` to **vihaanreddy7819@gmail.com** (Vihaan, 2026-12-15).
 - **"Next issue" teaser:** something Vihaan is building next *(draft)*.
 - **Colophon:** credits, the Marvel tribute line, and the font licences.
 
@@ -465,10 +467,11 @@ One line each, from the current README and the repo descriptions: OpsManCTF (a B
 - **Manual:** Safari (macOS and iOS), Chrome, Firefox; one mid-range Android phone. Vihaan reviews it on the **local server before any push** (standing instruction).
 
 ## 16. Open questions for Vihaan (answers change what gets built)
-1. **Audience:** is §1's guess right? If recruiters matter most, the résumé moves onto the cover; otherwise it stays on the letters page.
+1. ~~Audience~~ **Answered:** everyone.
 2. **Bedridden Riot:** it stays hidden until you say yes; it's a one-flag change.
-3. **Name on the cover:** "VIHAAN" (proposed) or the full name?
-4. **Contact email:** is `vihaanreddy.t22@iiits.in` still the one to show?
+3. ~~Name on the cover~~ **Answered:** "Vihaan Thatiparthi" (the full name). The masthead and `<title>` use the full name.
+4. ~~Contact email~~ **Answered:** vihaanreddy7819@gmail.com.
+9. **Look and feel:** Vihaan picks colour, type, ink, halftone, krackle and cover layout on the design-options canvas.
 5. **Bookshelf:** keep it (terminal-only), or add a "Reading pile" sticker on Current Arc with what you're reading now?
 6. **Domain:** stay on GitHub Pages under `/ThatTerm`, or use a custom domain (which removes the basePath)?
 7. **Copy:** will you rewrite the *(draft)* lines yourself, or edit Claude's drafts?
