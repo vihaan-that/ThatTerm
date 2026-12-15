@@ -6,7 +6,8 @@ Vihaan has changed a lot (hobbies, interests, how they want to present themselve
 ## Goals
 - Spider-Punk look: comic blue background, mask red, scribble yellow, cream, jacket grey, black ink.
 - Punk texture: halftone dots, a thick rough red frame, a zine-sticker feel.
-- New content reflecting current interests: writing, fashion and art, fashion design, mythology, fantasy, philosophy, phenomenology, consciousness, neuroscience, psychedelic research (reading), motorbikes, learning piano and music theory.
+- **Comic-book feel** (new hobby: comics, especially DC's Absolute line): Kirby dots (Kirby krackle energy clusters), heavy black inks, panel borders, caption boxes.
+- New content reflecting current interests: writing, fashion and art, fashion design, mythology, fantasy, philosophy, phenomenology, consciousness, neuroscience, psychedelic research (reading), comics (DC Absolute line), motorbikes, learning piano and music theory.
 - Current projects at the front, old ones kept in an archive.
 
 ## Non-goals and anti-goals
@@ -22,9 +23,11 @@ Vihaan has changed a lot (hobbies, interests, how they want to present themselve
 
 ## Design
 - **Palette** (`config.json` dark and light; the light theme is a cream "paper" variant): bg `#1B3C9E`, fg `#FFF4DC`, red `#E0261B`, yellow `#F7C531`, grey `#A7ADB3`, ink `#0B0B10`.
+- **Changing background (user asked):** the page background is a comic texture that "turns the page": three styles (blue halftone sky, black Kirby krackle energy, red speed lines). It flips to the next on every command run, and a `panel` command flips it manually. CSS only (radial or conic gradients), with a short fade, and no motion if the visitor prefers reduced motion. *Builder's call: changing on each command.*
+- **Comic UI:** command output looks like caption boxes (cream box, black ink border, hard offset shadow); the banner tagline looks like a speech-bubble sticker.
 - **Frame:** thick red border with a hard black offset shadow and a slight tilt; halftone dot overlay on the background via CSS radial gradient.
 - **Prompt:** `visitor@SpiderPunk:$`, with the input caret in yellow.
-- **Banner:** figlet name in the font the user picks, then a yellow zig-zag voltage line and a one-line tagline.
+- **Banner:** figlet name (`bloody` font by default, easy to swap), then a yellow zig-zag voltage line and a one-line tagline.
 - **`sumfetch`:** colour ASCII Spider-Punk on the left, character sheet on the right (in the same RPG voice as before, rewritten), a small "Spider-Punk art © Marvel, a tribute" credit line.
 - **New commands:** `interests` (grouped: mind / myth and story / making / riding), `now` (what they're currently learning and reading), `archive` (old projects). `projects` becomes a curated list of current work (PlayThat, EEG language decoding, Verified agentic research, Obsidian autocapture, AI talk) and falls back to the GitHub list via `projects --all`.
 - **README:** rewritten with the same new content (the `readme` command pulls it from GitHub, so it reaches the site after push).
