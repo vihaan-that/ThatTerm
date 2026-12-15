@@ -62,7 +62,22 @@ The new site is **a single comic book issue about Vihaan**: *ISSUE #1*. It's dra
 
 ## 4. Design tokens
 
-> **PENDING: Vihaan designs the look.** Everything in §4 (colour, type, ink, halftone, krackle, cover layout) is a placeholder until Vihaan picks from the design-options canvas (https://claude.ai/artifact/JVZzCkaUHqArJkE21Hn32m). Their picks replace this section.
+### 4.0 Chosen look (Vihaan, 2026-12-15). Where 4.1–4.4 differ, this section wins.
+Picked on the design-options canvas (https://claude.ai/artifact/JVZzCkaUHqArJkE21Hn32m, board 7 shows them together).
+
+| Decision | Pick | What it means in the build |
+|---|---|---|
+| Colour | **A Spider-Punk + C Xerox Zine, with a switch** | Two full themes. A switch button in the top bar ("Zine mode" / "Punk mode"), remembered in `localStorage`. *Claude's call:* the first visit opens in A, since the Spider-Punk hero is the identity. Shaders, krackle and halftone take their colours from the active theme |
+| Type | **6 Ransom Note** | The masthead "VIHAAN THATIPARTHI" is cut-and-paste tiles from mixed faces (Dela Gothic One, Bungee, Special Elite, Anton, Rubik Dirt, Bangers), each on its own scrap colour with a small rotation. The masthead is still one real `<h1>`: tiles are `aria-hidden` spans plus a visually hidden plain-text name. Page titles use Dela Gothic One; balloons, captions and body text use Shantell Sans. The six masthead faces are subset to just the letters used (a few KB each) |
+| Halftone | **H1 Fine Ben-Day** | 6px dot cell desktop, 5px mobile, at 45°, at low strength (shadows only) |
+| Panel borders | **F2 Tilted with hard shadows** | Panels rotated between −1.5° and +1°, `6px 6px 0` hard ink shadow, at most 2–3 tilted per page |
+| Print feel | **P2 Misregistered** | Colour plates offset by 1–3px (titles: magenta/cyan text-shadow; 3D: offset in the print pass). Static under reduced motion |
+| Ink line | **L2 Boiling line** | Ink outlines redraw with a small wobble about 8 times a second (shader noise reseeded every ~120ms); frozen under reduced motion |
+| Cover layout | **A Classic newsstand cover** | Trade dress across the top, the ransom masthead, figure centred, the cover line in a tilted caption box bottom-left, the barcode (links to GitHub) bottom-right |
+| Krackle | **K1 Classic Kirby or K3 Cosmic negative: decide at the end** | Build both as presets of one krackle system with a dev-only switch (`?krackle=k1` / `k3`). Each preset is recoloured per theme (board 7 shows all four) |
+| Page-turn burst (K4) | **Open** | Ask Vihaan before T5.5 |
+
+**Theme C (Xerox Zine) tokens:** `--copy-paper #FAFAF7`, `--toner #000000`, `--fluoro #FF2E88`, `--safety #FFE100`, `--copy-grey #8C8C8C`, `--mask #E0261B`. Readable: toner on paper 20.1, toner on yellow 16.0, toner on pink 6.0. Titles only: pink on paper 3.3, grey on paper 3.2. In theme C the hero art is shown as a photocopy (greyscale, high contrast, pink multiply).
 
 ### 4.1 Colour (roles are rules, not suggestions)
 | Token | Hex | Role |
@@ -74,7 +89,7 @@ The new site is **a single comic book issue about Vihaan**: *ISSUE #1*. It's dra
 | `--jacket` | `#A7ADB3` | Secondary text on dark, metadata, the studded-jacket texture |
 | `--ink` | `#000000` | Lines, outlines, krackle cores, text on paper. Pure black, as in comics |
 
-Rules: body text is only ever ink on paper or paper on sky/ink. Contrast MUST be ≥ 4.5:1 for body text and ≥ 3:1 for display text; it is checked in QA (§13). There's no light/dark theme toggle: the comic is the theme. `prefers-color-scheme` doesn't change colours. *(Claude's call)*
+Rules: body text is only ever ink on paper or paper on sky/ink. Contrast MUST be ≥ 4.5:1 for body text and ≥ 3:1 for display text; it is checked in QA (§13). There are two themes (A and C) with a switch; see 4.0. `prefers-color-scheme` doesn't pick the theme.
 
 ### 4.2 Typography
 | Role | Family | Notes |
@@ -88,7 +103,7 @@ Type scale (px, the classic scale): 12 · 14 · 16 · 18 · 21 · 24 · 36 · 48
 ### 4.3 Line, grid, halftone
 - **Ink weights:** panel border 4px (desktop) / 3px (mobile); balloon border 2.5px; 3D outline 1.5–3px screen-space.
 - **Panel grid:** a 12-column grid with a 24px gutter (16px on mobile). Panel corners are square, and some panels are skewed by −1° to +1.5° for a hand-made feel (at most 2 per page).
-- **Halftone:** dot cell 7px desktop / 5px mobile, at a 45° screen angle; the second-colour plate is at 15°.
+- **Halftone:** dot cell 6px desktop / 5px mobile, at a 45° screen angle; the second-colour plate is at 15°.
 - **Drop shadow:** hard offset `6px 6px 0 var(--ink)`. No blur anywhere.
 
 ### 4.4 Motion
@@ -471,7 +486,7 @@ One line each, from the current README and the repo descriptions: OpsManCTF (a B
 2. **Bedridden Riot:** it stays hidden until you say yes; it's a one-flag change.
 3. ~~Name on the cover~~ **Answered:** "Vihaan Thatiparthi" (the full name). The masthead and `<title>` use the full name.
 4. ~~Contact email~~ **Answered:** vihaanreddy7819@gmail.com.
-9. **Look and feel:** Vihaan picks colour, type, ink, halftone, krackle and cover layout on the design-options canvas.
+9. ~~Look and feel~~ **Answered:** see §4.0. Still open: K1 or K3 (at the end), and K4 for page turns.
 5. **Bookshelf:** keep it (terminal-only), or add a "Reading pile" sticker on Current Arc with what you're reading now?
 6. **Domain:** stay on GitHub Pages under `/ThatTerm`, or use a custom domain (which removes the basePath)?
 7. **Copy:** will you rewrite the *(draft)* lines yourself, or edit Claude's drafts?
