@@ -49,16 +49,71 @@ The new site is **a single comic book issue about Vihaan**: *ISSUE #1*. It's dra
 - A6. Featuring the ME/CFS work (Bedridden Riot) or the `idea` founder story without Vihaan's explicit yes.
 - A7. Claiming the Spider-Punk art. It's credited as a tribute (§8.9).
 
-## 3. Concept: how the issue reads
+## 3. Web flow (revised 2026-12-15): cover → room → object panels
+
+> This replaces the earlier six-page scroll. §5.2–5.6 (scroll pages), the page keys and hash list in §6, and §8.4–8.6 (scroll camera and per-page backdrops) are **superseded** by this section; they stay below only for reference until the plan is rewritten. The flow board is on the design canvas, board 8.
 
 ```
- COVER ──▶ PG 1 ORIGIN ──▶ PG 2 POWERS ──▶ PG 3 CURRENT ARC ──▶ PG 4 BACK ISSUES ──▶ BACK COVER
- (hero)     (who I am)      (interests)      (now + projects)     (archive)            (letters page / contact)
+ COVER ──open──▶ THE ROOM (hub) ──click object──▶ OBJECT PANEL (Vihaan talking)
+   ▲                 │   ▲                              │  "Next object" → next panel
+   │                 │   └────────── Esc / close ───────┘
+   │                 └──click laptop──▶ TERMINAL (ThatTerm on the laptop screen) ──Esc──▶ room
+   └──── title / window ─────────────────┘
 ```
 
-- One continuous vertical scroll. A fixed WebGL canvas sits behind the DOM, and a camera rig moves through a 3D "comic world" as the reader scrolls.
-- Each page is a **panel layout** (DOM) floating over its own 3D backdrop. Page turns happen in the **gutters**: a krackle burst and speed lines whose strength follows scroll speed.
-- Page numbers are real (it's a sequence), so a page counter is justified.
+### 3.1 The cover
+§5.1 still applies (classic newsstand layout, ransom masthead). The only action is **"Open the issue"** (a button, plus scroll, click on the cover, or Enter). The cover flips or tears open and the camera lands in the room. Once per session; a return visit with a hash (`/#playthat`) skips the cover.
+
+### 3.2 The room (hub)
+- **What it is:** Vihaan's bedroom-studio at night. A punk 21-year-old living alone, in the spirit of Hobie Brown and Pavitr Prabhakar (an original room, not a copy of either film's). Punchy colours, layered rugs, several warm lamps in different colours, comic-book clutter, and every object tied to an interest or project.
+- **Camera:** looks around from one spot (drag, or mouse position on desktop; swipe on phones). There's no walking around.
+- **Hover/focus:** the object gets a thicker boiling ink outline and a small balloon with its name.
+- **Found counter:** "found n / 13" in a corner. Finding everything unlocks a secret panel from Vihaan. Progress is kept in `localStorage`.
+- **Room index:** a button that lists every object by name. This is the keyboard and screen-reader path, and the shortcut for anyone who doesn't want to hunt.
+- **Theme switch:** the top-bar button (Punk mode / Zine mode) plus the hidden record player.
+
+### 3.3 Object panels (the core interaction)
+- **Form:** "panel slam". A single tilted comic panel (F2) slams in beside the object with a hard shadow and a short halftone flash. The room dims behind a halftone scrim, and the camera nudges toward the object.
+- **Voice:** **Vihaan talks directly to the visitor**, breaking the fourth wall as Spider-Man canonically does. Speech balloons in first person, with no narrator captions.
+- **Goal:** the visitor closes the panel thinking *"this is sick, I wanna check it out."* Every panel is a **hook, not a description**: one or two balloons, at most about 40 words total.
+- **Anatomy:**
+  1. Art (top): a drawn close-up of the object (Nano Banana). There's a **preview slot** reserved for a looping halftoned clip of the project working, used only where a preview exists (still undecided per project).
+  2. Balloons: the hook, in Vihaan's voice.
+  3. Stat strip: an item-card joke line (e.g. "+3 Music theory · Rarity ★★★").
+  4. One loud primary button that says exactly what happens ("Try PlayThat", "Read the code", "See the research") and, where it helps, a secondary link.
+  5. "Next object →" and a close button (×). Esc or a click outside also closes it.
+- **Addresses:** each panel has a hash (`#playthat`, `#eeg`, …). Opening one updates the URL so a panel can be shared directly.
+- **Accessibility:** the panel is a `role="dialog"` with focus moved into it and returned to the object or index item on close; balloons are real text.
+
+### 3.4 Object list (draft, editable on canvas board 8)
+| # | Object | Opens |
+|---|---|---|
+| 1 | Laptop on the desk | **Terminal** (ThatTerm, as before) |
+| 2 | MIDI keyboard, guitar and bansuri | PlayThat |
+| 3 | EEG cap hanging on the bedpost | EEG language decoding |
+| 4 | Red-string investigation wall | Verified agentic research |
+| 5 | Glowing obsidian crystal on the shelf | Obsidian autocapture |
+| 6 | Mic stand and stage-light poster | The AI talk |
+| 7 | Mirror with stickers | Origin (who I am) |
+| 8 | Dress form, sewing machine, sketchbook | Making: fashion design and art |
+| 9 | Lava lamp and trippy poster | Mind: consciousness, phenomenology, neuroscience, psychedelic research |
+| 10 | Myth posters and a stack of Absolute comics | Myth and story: mythology, fantasy, writing, comics |
+| 11 | Helmet and bike keys on a hook | Riding |
+| 12 | Long box of comics under the bed | Back issues (old projects) |
+| 13 | Phone, or the mail slot in the door | Letters (contact and résumé) |
+| — | Hidden: Spider-Punk poster (crackles), colour lamp (changes the light), record player (switches the theme) | Easter eggs; not counted |
+
+### 3.5 Terminal via the laptop
+Clicking the laptop moves the camera to the screen and ThatTerm fills it, working as before (§7). The `~` key opens it from anywhere too. Esc returns to the room.
+
+### 3.6 Fallbacks
+- **Print edition** (no WebGL, reduced motion, save-data): a flat illustrated room (one Nano Banana illustration) with the same clickable hotspots and the same panels.
+- **Phones:** the room is a pannable view with tap targets of at least 44px; panels open full-width from the bottom.
+
+### 3.7 Open (flow)
+- **The room build:** a fully modelled 3D room, a 2.5D illustrated room, or a hybrid. This decides most of the asset work.
+- **Working previews** per project: undecided; the panels ship with drawn art first.
+- The final object list, and first-person panel copy for each object.
 
 ## 4. Design tokens
 
