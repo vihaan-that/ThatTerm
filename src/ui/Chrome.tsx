@@ -63,25 +63,26 @@ export function Chrome() {
   }, [theme]);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 p-2 text-sm *:pointer-events-auto sm:px-4">
-      <div className="flex items-center gap-2">
+    <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b-4 border-line bg-surface px-3 py-1.5 text-sm text-on-surface sm:px-6">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => {
             setView('cover');
             window.scrollTo(0, 0);
           }}
-          className="chip font-display text-base uppercase"
+          className="cursor-pointer font-display text-base uppercase hover:text-accent"
         >
           {cover.name.split(' ')[0]}
         </button>
-        <p className="border-3 border-line bg-ink px-2 py-1 font-bold text-paper">
+        <p className="border-2 border-line bg-ink px-2 py-0.5 text-xs font-bold text-paper">
           {ui.found} {found} / {counted.length}
         </p>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         <div
+          className="relative"
           onKeyDown={(e) => {
             if (e.key !== 'Escape' || !indexOpen) return;
             indexToggle.current?.focus();
@@ -94,19 +95,23 @@ export function Chrome() {
             aria-expanded={indexOpen}
             aria-controls="room-index"
             onClick={() => setIndexOpen(!indexOpen)}
-            className="chip"
+            className="cursor-pointer border-2 border-line px-2.5 py-0.5 font-bold hover:bg-highlight hover:text-ink"
           >
             {ui.index}
           </button>
           {indexOpen && <IndexList />}
         </div>
-        <button type="button" onClick={toggleTheme} className="chip">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="cursor-pointer border-2 border-line px-2.5 py-0.5 font-bold hover:bg-highlight hover:text-ink"
+        >
           {theme === 'punk' ? ui.toZine : ui.toPunk}
         </button>
         <button
           type="button"
           onClick={() => setTerminalOpen(true)}
-          className="chip"
+          className="cursor-pointer border-2 border-line bg-highlight px-2.5 py-0.5 font-bold text-ink hover:bg-accent hover:text-paper"
         >
           {ui.openTerminal}
         </button>

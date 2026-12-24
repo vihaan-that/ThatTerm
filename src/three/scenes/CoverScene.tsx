@@ -70,6 +70,56 @@ void main() {
 }
 `;
 
+const haloVertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const haloFragment = /* glsl */ `
+uniform vec3 uField;
+uniform vec3 uHalo;
+uniform vec3 uShade;
+uniform float uZine;
+varying vec2 vUv;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+void main() {
+  vec2 p = vUv - vec2(0.5, 0.48);
+  float dist = length(vec2(p.x * 1.25, p.y));
+  float angle = atan(p.y, p.x);
+
+  // Keep the exact same starburst halo shape, just mattified with Ben-Day dots + paper tooth.
+  float rays = 0.5 + 0.5 * sin(angle * 14.0);
+  float halo = smoothstep(0.52, 0.05, dist) * (0.78 + 0.22 * rays);
+
+  // Fine 45-degree Ben-Day dot screen to break up digital gradient gloss.
+  vec2 grid = mat2(0.7071, -0.7071, 0.7071, 0.7071) * (gl_FragCoord.xy / 6.5);
+  float dotMask = 1.0 - step(halo * 0.78, length(fract(grid) - 0.5));
+  float grain = (hash21(floor(gl_FragCoord.xy * 0.85)) - 0.5) * 0.05;
+
+  // Matte Punk: deep ink black outer -> muted matte purple halftone halo.
+  vec3 punkInk = vec3(0.01, 0.005, 0.025);
+  vec3 punkMid = uHalo * 0.65;
+  vec3 punkBg = mix(punkInk, mix(punkMid, uHalo * 0.9, halo), dotMask);
+  punkBg = clamp(punkBg + grain * (0.3 + 0.7 * dotMask), 0.0, 1.0);
+
+  // Matte Zine reverse: #FAFAF7 paper -> pink/toner halftone halo.
+  vec3 zineBg = mix(uField, mix(uShade, vec3(0.0), halo * 0.35), dotMask * halo * 0.55);
+  zineBg = clamp(zineBg + grain * 0.5, 0.0, 1.0);
+
+  gl_FragColor = vec4(mix(punkBg, zineBg, uZine), 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
 /** A double flicker that fades within half a second. */
 const flash = (t: number) =>
   t < 0 ? 0 : Math.exp(-10 * t) + (t > 0.15 ? 0.6 * Math.exp(-10 * (t - 0.15)) : 0);
@@ -111,11 +161,30 @@ export function CoverScene() {
     }
   });
 
+  const haloUniforms = useMemo(
+    () => ({
+      uField: { value: PALETTE[theme].field },
+      uHalo: { value: new Vector3(0.29, 0.07, 0.42) },
+      uShade: { value: PALETTE[theme].shade },
+      uZine: { value: theme === 'zine' ? 1 : 0 },
+    }),
+    [theme],
+  );
+
   const fit = Math.min(viewport.width / WIDTH, viewport.height / HEIGHT) * 0.88;
 
   return (
     <>
-      <color attach="background" args={[PALETTE[theme].field]} />
+      <color attach="background" args={[theme === 'punk' ? '#04020B' : PALETTE[theme].field]} />
+      <mesh position={[0, 0, -2]}>
+        <planeGeometry args={[viewport.width * 3, viewport.height * 3]} />
+        <shaderMaterial
+          depthWrite={false}
+          uniforms={haloUniforms}
+          vertexShader={haloVertex}
+          fragmentShader={haloFragment}
+        />
+      </mesh>
       <group ref={stage} scale={fit} position={[0, -0.18, 0]}>
         <mesh>
           <planeGeometry args={[WIDTH, HEIGHT, 48, 64]} />

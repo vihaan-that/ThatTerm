@@ -20,7 +20,7 @@ export const issue: Issue = {
       price: '₹0 · FREE FOR MISFITS',
     },
     coverLine:
-      'Writer. Artist. Code mage. Reads comics, rides bikes, asks what consciousness is.',
+      "When the last stochastic parrot has taken your place, may you finally find the voice to fight for the humanity they're stealing.",
     open: 'Open the issue',
     barcode: { label: 'Vihaan on GitHub', href: github },
     art: {
