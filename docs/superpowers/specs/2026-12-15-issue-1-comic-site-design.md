@@ -111,9 +111,15 @@ Clicking the laptop moves the camera to the screen and ThatTerm fills it, workin
 - **Phones:** the room is a pannable view with tap targets of at least 44px; panels open full-width from the bottom.
 
 ### 3.7 Open (flow)
-- **The room build: a bake-off (Vihaan, 2026-12-15).** Not 3D. The room is a flat comic illustration made two ways from one shared brief (`docs/superpowers/specs/room/room-brief.md`): (1) a one-shot three.js generation from `room/prompt-threejs.md`, and (2) a Nano Banana painting using the consistency-first workflow in `room/prompt-nanobanana.md`. Both meet the same `createRoom` API, so either plugs into the site; Vihaan compares them on the local server.
-- **Working previews** per project: undecided; the panels ship with drawn art first.
-- The final object list, and first-person panel copy for each object.
+- **The room build: a bake-off (Vihaan, 2026-12-15).** *(Superseded by §3.8 on 2026-12-24.)*
+
+### 3.8 Hybrid Revision (2026-12-24): 3D Cover → Floating Splash Void / Pop-Up Stage
+- **Decision:** Replace the static painted bedroom (`room_master_v1.webp`) with a **dynamic, interactive 3D Splash Void + Pop-Up Stage** (approved concepts: `concept-popup-stage.jpg` + `concept-splash-void.jpg`).
+- **Opening (3D Cover):** Classic newsstand *ISSUE #1* cover in 3D with ransom-note masthead, 2.5D parallax layers, boiling ink outlines, and Kirby krackle. "Open the issue" tears/flips the cover open into the 3D hub.
+- **Hub (Floating Splash Void / Pop-Up Stage):** Deep ink-black (`#000000`) and electric cobalt (`#1B3C9E`) space anchored by an open comic-book stage with torn-paper panels, Ben-Day halftone clouds, and voltage-yellow (`#F7C531`) / mask-red (`#E0261B`) Kirby krackle erupting from the spine. The 13 interactive artifacts + 3 easter eggs float/sit on distinct depth planes as 2.5D inked cutouts and stylized 3D meshes.
+- **Dynamic Interaction:** Smooth pointer/drag orbit & depth parallax, camera swoop toward hovered/selected artifacts, boiling ink outlines (`L2`), Ben-Day halftone (`H1`), chromatic misregistration (`P2`), velocity-driven speed lines, Punk ↔ Xerox Zine live theme switch, and tilted "panel slam" first-person dialogs on click.
+- **Terminal (`~` or clicking the laptop):** Opens the ThatTerm drawer (`visitor@SpiderPunk:$`) with all existing + new commands.
+- **Print Edition Fallback:** No-WebGL / `prefers-reduced-motion` / `Save-Data` renders the full DOM issue without requesting the Three.js chunk.
 
 ## 4. Design tokens
 

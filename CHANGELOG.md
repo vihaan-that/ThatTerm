@@ -14,7 +14,7 @@ The site becomes a single comic book issue about Vihaan, built in three.js. Spec
 - A Kirby krackle particle system, with page-turn transitions in the gutters.
 - New content: interests (mind, myth & story, making, riding), "now", current projects, and an archive of past projects.
 - A page counter, a contents menu, `[` / `]` page keys, and hash deep links (`#origin`, `#powers`, `#current`, `#back-issues`, `#letters`).
-- The terminal drawer: press `~` to open ThatTerm, reskinned with a colour ASCII Spider-Punk; new commands `interests`, `now`, `projects [--all]`, `archive`, `goto`, `linkedin`, `panel`.
+- The terminal drawer: press `~` to open ThatTerm, reskinned with a colour ASCII Spider-Punk; new commands `interests`, `now`, `archive`, `goto <id>`, `linkedin`, `theme`. `projects` now lists the current projects instead of every GitHub repo.
 - The "print edition": a no-WebGL / reduced-motion / save-data version with the same content.
 - Automatic quality tiers and an FPS watchdog.
 - A 404 page ("Lost in the gutter"), an Open Graph card, a new favicon from a personal sigil, and JSON-LD.

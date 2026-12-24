@@ -1,0 +1,235 @@
+@import 'tailwindcss' source(none);
+@source '../app';
+@source '../src';
+
+/* Relative, so the bundler adds the base path. */
+@font-face {
+  font-family: 'Hack';
+  src: url('../public/assets/fonts/Hack-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  /* A: Spider-Punk. Never --mask text on --sky (fails contrast). */
+  --sky: #100d2e;
+  --mask: #e0261b;
+  --voltage: #f7c531;
+  --paper: #e6d5ac;
+  --jacket: #a7adb3;
+  --ink: #000000;
+
+  /* C: Xerox Zine. --fluoro and --copy-grey on paper are for titles only. */
+  --copy-paper: #fafaf7;
+  --toner: #000000;
+  --fluoro: #ff2e88;
+  --safety: #ffe100;
+  --copy-grey: #8c8c8c;
+
+  --dot-cell: 5px;
+  --hard-shadow: 6px 6px 0 var(--line);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --dot-cell: 6px;
+  }
+}
+
+/* Components use these roles, so the theme switch reaches everything. */
+:root,
+[data-theme='punk'] {
+  --field: var(--sky);
+  --on-field: var(--paper);
+  --surface: var(--paper);
+  --on-surface: var(--ink);
+  --line: var(--ink);
+  --accent: var(--mask);
+  --highlight: var(--voltage);
+  --link: var(--voltage);
+  --muted: var(--jacket);
+  --plate-a: #e0218a;
+  --plate-b: #00aeef;
+}
+
+[data-theme='zine'] {
+  --field: var(--copy-paper);
+  --on-field: var(--toner);
+  --surface: var(--copy-paper);
+  --on-surface: var(--toner);
+  --line: var(--toner);
+  --accent: var(--mask);
+  --highlight: var(--safety);
+  --link: var(--toner);
+  --muted: var(--copy-grey);
+  --plate-a: var(--fluoro);
+  --plate-b: var(--safety);
+}
+
+@theme inline {
+  --color-sky: var(--sky);
+  --color-mask: var(--mask);
+  --color-voltage: var(--voltage);
+  --color-paper: var(--paper);
+  --color-jacket: var(--jacket);
+  --color-ink: var(--ink);
+  --color-field: var(--field);
+  --color-on-field: var(--on-field);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-highlight: var(--highlight);
+  --color-link: var(--link);
+  --color-muted: var(--muted);
+  --font-display: var(--font-dela), sans-serif;
+  --font-lettering: var(--font-shantell), cursive;
+  --font-terminal: 'Hack', monospace;
+
+  --animate-slam: slam 200ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  --animate-drop: drop 600ms cubic-bezier(0.7, 0, 0.2, 1);
+
+  @keyframes slam {
+    from {
+      transform: translateY(-2rem) rotate(4deg) scale(1.2);
+      opacity: 0;
+    }
+  }
+
+  @keyframes drop {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+}
+
+@layer base {
+  body {
+    background: var(--field);
+    color: var(--on-field);
+    font-family: var(--font-shantell), cursive;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.125rem;
+    }
+  }
+
+  a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+}
+
+/* Outside a layer so utilities can't remove it: 3px yellow ring, then 2px ink. */
+:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--line);
+}
+
+/* Places focus is sent to, not controls: no ring. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* The page behind a dialog stays put. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Fine Ben-Day dots on a 45° screen: two offset grids make the diagonal. Shadows only. */
+@utility halftone {
+  --dot: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--line) 20%, transparent) 28%,
+    transparent 32%
+  );
+  --tile: calc(var(--dot-cell) * 1.4142);
+  background-image: var(--dot), var(--dot);
+  background-size: var(--tile) var(--tile);
+  background-position:
+    0 0,
+    calc(var(--tile) / 2) calc(var(--tile) / 2);
+}
+
+@utility hard-shadow {
+  box-shadow: var(--hard-shadow);
+}
+
+@utility misregistered {
+  text-shadow:
+    -2px 0 var(--plate-a),
+    2px 0 var(--plate-b);
+}
+
+/* A scrap of paper you can press. Tall enough for a thumb. */
+@utility chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 3px solid var(--line);
+  background: var(--surface);
+  padding: 0.25rem 0.75rem;
+  color: var(--on-surface);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--highlight);
+      color: var(--ink);
+    }
+  }
+}
+
+@utility balloon {
+  position: relative;
+  border: 2.5px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  padding: 0.75rem 1.25rem;
+}
+
+/* On the last balloon only: one speaker, one tail. */
+@utility balloon-tail {
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -0.6rem;
+    left: 2.5rem;
+    width: 1rem;
+    height: 1rem;
+    border: solid var(--line);
+    border-width: 0 2.5px 2.5px 0;
+    background: inherit;
+    transform: rotate(45deg) skew(14deg, 14deg);
+  }
+}
+
+/* Zine: art goes through the photocopier. */
+@utility photocopy {
+  [data-theme='zine'] & {
+    filter: grayscale(1) contrast(1.5);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  margin: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
