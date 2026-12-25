@@ -1,61 +1,60 @@
 import type { Metadata } from 'next';
-import {
-  Anton,
-  Bangers,
-  Bungee,
-  Dela_Gothic_One,
-  Rubik_Dirt,
-  Shantell_Sans,
-  Special_Elite,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { issue } from '../content/issue';
 import './globals.css';
 
-const dela = Dela_Gothic_One({
+// Subset by hand: see app/fonts/README.md.
+const dela = localFont({
+  src: './fonts/dela-gothic-one.woff2',
   weight: '400',
-  subsets: ['latin'],
   variable: '--font-dela',
 });
-const shantell = Shantell_Sans({
-  subsets: ['latin'],
-  axes: ['BNCE', 'INFM'],
+const shantell = localFont({
+  src: './fonts/shantell-sans.woff2',
+  weight: '400 700',
   variable: '--font-shantell',
 });
 
 // Ransom-note masthead faces: a few letters each, so not worth preloading.
-const bungee = Bungee({
+const bungee = localFont({
+  src: './fonts/bungee.woff2',
   weight: '400',
-  subsets: ['latin'],
   variable: '--font-bungee',
   preload: false,
 });
-const specialElite = Special_Elite({
+const specialElite = localFont({
+  src: './fonts/special-elite.woff2',
   weight: '400',
-  subsets: ['latin'],
   variable: '--font-special-elite',
   preload: false,
 });
-const anton = Anton({
+const anton = localFont({
+  src: './fonts/anton.woff2',
   weight: '400',
-  subsets: ['latin'],
   variable: '--font-anton',
   preload: false,
 });
-const rubikDirt = Rubik_Dirt({
+const rubikDirt = localFont({
+  src: './fonts/rubik-dirt.woff2',
   weight: '400',
-  subsets: ['latin'],
   variable: '--font-rubik-dirt',
   preload: false,
 });
-const bangers = Bangers({
+const bangers = localFont({
+  src: './fonts/bangers.woff2',
   weight: '400',
-  subsets: ['latin'],
   variable: '--font-bangers',
   preload: false,
 });
 
 const fonts = [dela, shantell, bungee, specialElite, anton, rubikDirt, bangers];
+
+/** The saved theme, before the first paint. React takes over from <Chrome>. */
+const setTheme = `try {
+  if (JSON.parse(localStorage.getItem('issue-1')).state.theme === 'zine')
+    document.documentElement.dataset.theme = 'zine';
+} catch {}`;
 
 export const metadata: Metadata = {
   ...issue.meta,
@@ -67,8 +66,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-theme="punk"
+      // The script below may have changed data-theme by the time React looks.
+      suppressHydrationWarning
       className={fonts.map((f) => f.variable).join(' ')}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setTheme }} />
+      </head>
       <body>
         <a className="skip-link" href="#contents">
           {issue.ui.skipLink}

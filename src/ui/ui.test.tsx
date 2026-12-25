@@ -1,5 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Page from '../../app/page';
 import { issue } from '../../content/issue';
@@ -17,10 +18,19 @@ const button = (label: string, within: ParentNode = document) =>
     b.textContent!.includes(label),
   )!;
 const click = (el: Element) => act(async () => (el as HTMLElement).click());
-const press = (key: string, target: EventTarget = document.body) =>
+const press = (
+  key: string,
+  target: EventTarget = document.body,
+  modifiers: KeyboardEventInit = {},
+) =>
   act(async () => {
     target.dispatchEvent(
-      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...modifiers,
+      }),
     );
   });
 
@@ -78,7 +88,7 @@ it('lists 13 objects in the index, and hovers what has focus', async () => {
   await click(toggle);
   expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
-  const items = $('#room-index')!.querySelectorAll('button');
+  const items = $('#room-index')!.querySelectorAll<HTMLElement>('li button');
   expect(items).toHaveLength(13);
   await act(async () => items[1].focus());
   expect(state().hoveredId).toBe('playthat');
@@ -205,4 +215,137 @@ it('shows one dialog at a time when the laptop opens the terminal', async () => 
   await click(button(issue.ui.close));
   expect($('[role="dialog"]')).toBeNull();
   expect(state().selectedId).toBeNull();
+});
+
+it('ships all 13 objects in the HTML, but never mounts them on a 3D visit', async () => {
+  const html = renderToString(<Page />);
+  expect(html.match(/<noscript>[^]*<\/noscript>/)![0].match(/<h3/g)).toHaveLength(13);
+  await visit('3d');
+  expect($('canvas')).not.toBeNull();
+  expect($('#objects')).toBeNull();
+});
+
+it('opens the issue from a click on the cover, but not from the end of a drag', async () => {
+  await visit('3d');
+  const art = $('canvas')!;
+  const dragTo = (clientX: number) =>
+    act(async () => {
+      const at = { bubbles: true, clientY: 50 };
+      art.dispatchEvent(new MouseEvent('pointerdown', { ...at, clientX: 50 }));
+      art.dispatchEvent(new MouseEvent('click', { ...at, clientX }));
+    });
+  await dragTo(90);
+  expect(state().view).toBe('cover');
+  await dragTo(53);
+  expect(state().view).toBe('stage');
+});
+
+it('says the stage is loading until it has drawn', async () => {
+  await visit('3d');
+  expect(document.body.textContent).not.toContain(issue.ui.loading);
+  await click(button(issue.cover.open));
+  expect($('main [role="status"]')!.textContent).toBe(issue.ui.loading);
+  await act(async () => state().setStageReady(true));
+  expect($('main [role="status"]')).toBeNull();
+});
+
+it('closes the index on a press outside it, or when focus moves on', async () => {
+  await visit('3d');
+  const toggle = button(issue.ui.index);
+  const pressOn = (el: Element) =>
+    act(async () => {
+      el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    });
+  await click(toggle);
+  await pressOn($('#room-index li')!);
+  expect($('#room-index')).not.toBeNull();
+  await pressOn($('main')!);
+  expect($('#room-index')).toBeNull();
+
+  await click(toggle);
+  await act(async () => $('#room-index button')!.focus());
+  expect($('#room-index')).not.toBeNull();
+  await act(async () => button(issue.ui.toZine).focus());
+  expect($('#room-index')).toBeNull();
+  expect(state().hoveredId).toBeNull();
+});
+
+it('switches between the 3D and print editions', async () => {
+  await visit('3d');
+  await click(button(issue.ui.index));
+  await click(button(issue.ui.toPrint));
+  expect($('canvas')).toBeNull();
+  expect($('#objects')).not.toBeNull();
+  await click(button(issue.ui.index));
+  await click(button(issue.ui.to3d));
+  expect($('canvas')).not.toBeNull();
+  expect($('#objects')).toBeNull();
+});
+
+it('does not offer 3D to a device that gets the print edition', async () => {
+  await visit('print');
+  await click(button(issue.ui.index));
+  expect(button(issue.ui.to3d)).toBeUndefined();
+  expect(button(issue.ui.toPrint)).toBeUndefined();
+});
+
+it('goes back and forth between objects, and leaves Alt and arrows to the browser', async () => {
+  await visit('3d');
+  await act(async () => state().select(counted[0].id));
+  await click(button(issue.ui.previous));
+  expect(state().selectedId).toBe(counted[12].id);
+  await press('ArrowRight');
+  expect(state().selectedId).toBe(counted[0].id);
+  await press('ArrowLeft', document.body, { altKey: true });
+  expect(state().selectedId).toBe(counted[0].id);
+  await press('ArrowLeft');
+  expect(state().selectedId).toBe(counted[12].id);
+
+  // An easter egg sits outside the list, between its two ends.
+  await act(async () => state().select('poster'));
+  await press('ArrowLeft');
+  expect(state().selectedId).toBe(counted[12].id);
+  await act(async () => state().select('poster'));
+  await press('ArrowRight');
+  expect(state().selectedId).toBe(counted[0].id);
+});
+
+it('stamps an object only the first time it is found', async () => {
+  await visit('3d');
+  await act(async () => state().select('mind'));
+  expect($('[role="dialog"]')!.textContent).toContain(`${issue.ui.newFind} 1 / 13`);
+  await act(async () => state().select(null));
+  await act(async () => state().select('mind'));
+  expect($('[role="dialog"]')!.textContent).not.toContain(issue.ui.newFind);
+});
+
+it('leaves `~` and ` with a modifier to the browser', async () => {
+  await visit('3d');
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+    await press('`', document.body, { [modifier]: true });
+    expect(state().terminalOpen).toBe(false);
+  }
+});
+
+it('says when it is waiting for GitHub', async () => {
+  let answer!: (res: Response) => void;
+  vi.stubGlobal('fetch', () => new Promise<Response>((r) => (answer = r)));
+  await visit('3d');
+  await press('`');
+  const input = $<HTMLInputElement>('[role="dialog"] input')!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!.call(input, 'bookshelf');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => input.form!.requestSubmit());
+  const status = $('[role="dialog"] [role="status"]')!;
+  expect(status.textContent).toBe('');
+  await act(() => new Promise((r) => setTimeout(r, 200)));
+  expect(status.textContent).toBe(issue.terminal.fetching);
+  await act(async () => answer(new Response('- Dune')));
+  expect(status.textContent).toBe('');
+  expect($('[role="log"]')!.textContent).toContain('- Dune');
 });

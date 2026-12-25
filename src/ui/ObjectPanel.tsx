@@ -115,13 +115,29 @@ function Contents({ object }: { object: StageObject }) {
 function Panel({ object }: { object: StageObject }) {
   const { id, name, title, balloons, stat, action } = object;
   const allFound = useIssueStore((s) => s.foundIds.length === counted.length);
+  const newlyFound = useIssueStore((s) => s.newlyFound);
+  const found = useIssueStore((s) => s.foundIds.length);
   const { select, setTerminalOpen } = useIssueStore.getState();
   const heading = useRef<HTMLHeadingElement>(null);
   const isPrivate = issue.projects.some((p) => p.id === id && p.private);
-  // An easter egg isn't in the list, so it leads back to the first object.
-  const next = counted[(counted.indexOf(object) + 1) % counted.length];
+  // An easter egg isn't in the list (-1), so it leads to either end of it.
+  const index = counted.indexOf(object);
+  const next = counted[(index + 1) % counted.length].id;
+  const previous = counted.at(Math.max(index, 0) - 1)!.id;
 
   useEffect(() => heading.current?.focus(), []);
+
+  useEffect(() => {
+    // On the window: a click on plain text in a dialog leaves nothing in it focused.
+    const onKey = (e: KeyboardEvent) => {
+      // Alt or Cmd with an arrow is the browser's Back and Forward.
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === 'ArrowLeft') select(previous);
+      if (e.key === 'ArrowRight') select(next);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [select, previous, next]);
 
   return (
     <Modal aria-labelledby="panel-title" onClose={() => select(null)}>
@@ -141,6 +157,11 @@ function Panel({ object }: { object: StageObject }) {
               {title}
             </h2>
             <p>{name}</p>
+            {newlyFound && (
+              <p className="mt-2 w-fit -rotate-2 border-2 border-line bg-highlight px-2 text-sm font-bold text-ink motion-safe:animate-slam">
+                {ui.newFind} {found} / {counted.length}
+              </p>
+            )}
           </div>
           <Balloons lines={balloons} />
           <p className="bg-ink px-3 py-1 font-bold text-paper">{stat}</p>
@@ -178,13 +199,23 @@ function Panel({ object }: { object: StageObject }) {
             <button type="button" onClick={() => select(null)} className="chip">
               {ui.close} <span aria-hidden>×</span>
             </button>
-            <button
-              type="button"
-              onClick={() => select(next.id)}
-              className="chip"
-            >
-              {ui.next} <span aria-hidden>→</span>
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => select(previous)}
+                className="chip"
+              >
+                <span aria-hidden>←</span>
+                <span className="sr-only">{ui.previous}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => select(next)}
+                className="chip"
+              >
+                {ui.next} <span aria-hidden>→</span>
+              </button>
+            </div>
           </div>
         </div>
       </article>

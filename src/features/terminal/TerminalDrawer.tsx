@@ -50,11 +50,13 @@ export function TerminalDrawer() {
   const [command, setCommand] = useState('');
   /** How many commands back the arrow keys have gone. */
   const [back, setBack] = useState(0);
+  const [fetching, setFetching] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key !== '~' && e.key !== '`') || e.metaKey || e.repeat) return;
+      if ((e.key !== '~' && e.key !== '`') || e.repeat) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       const typing =
         e.target instanceof Element &&
         e.target.closest('input, textarea, select, [contenteditable]');
@@ -74,13 +76,17 @@ export function TerminalDrawer() {
   }, [open]);
   useEffect(() => {
     if (open) input.current?.scrollIntoView({ block: 'nearest' });
-  }, [open, log]);
+  }, [open, log, fetching]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setCommand('');
     setBack(0);
+    // Only GitHub takes this long.
+    const slow = setTimeout(() => setFetching(true), 150);
     const output = await run(command);
+    clearTimeout(slow);
+    setFetching(false);
     setLog((log) => (output ? [...log, { input: command, output }] : []));
   };
 
@@ -149,6 +155,8 @@ export function TerminalDrawer() {
               </div>
             ))}
           </div>
+
+          <p role="status">{fetching && terminal.fetching}</p>
 
           <form onSubmit={submit} className="flex flex-wrap items-center gap-x-2">
             <label htmlFor="prompt" className="font-bold">

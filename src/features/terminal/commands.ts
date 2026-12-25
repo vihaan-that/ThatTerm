@@ -29,10 +29,11 @@ const readFromGitHub = async (file: string) => {
   try {
     const res = await fetch(
       `https://raw.githubusercontent.com/vihaan-that/ThatTerm/main/${file}`,
+      { signal: AbortSignal.timeout(8000) },
     );
     if (res.ok) return await res.text();
   } catch {
-    // Offline or blocked: same answer as a bad status.
+    // Offline, blocked or too slow: same answer as a bad status.
   }
   return `${terminal.fetchFailed} ${github}/ThatTerm/blob/main/${file}`;
 };

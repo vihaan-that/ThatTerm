@@ -20,6 +20,12 @@ interface IssueState {
   terminalOpen: boolean;
   indexOpen: boolean;
   qualityTier: QualityTier;
+  /** What this device can do, whichever edition is on screen. Null until it is checked. */
+  deviceTier: QualityTier | null;
+  /** The stage has drawn its first frame. */
+  stageReady: boolean;
+  /** The selected object had not been found before. */
+  newlyFound: boolean;
   setView: (view: View) => void;
   toggleTheme: () => void;
   cycleLantern: () => void;
@@ -29,6 +35,9 @@ interface IssueState {
   setTerminalOpen: (open: boolean) => void;
   setIndexOpen: (open: boolean) => void;
   setQualityTier: (tier: QualityTier) => void;
+  /** Sets the device's tier, and starts in the edition it suits. */
+  setDeviceTier: (tier: QualityTier) => void;
+  setStageReady: (ready: boolean) => void;
 }
 
 /** The 13 objects in "found n / 13", without the easter eggs. */
@@ -49,6 +58,9 @@ export const useIssueStore = create<IssueState>()(
       indexOpen: false,
       // Print until the device is checked, so the three.js chunk never loads by default.
       qualityTier: 'print',
+      deviceTier: null,
+      stageReady: false,
+      newlyFound: false,
       setView: (view) => set({ view }),
       toggleTheme: () =>
         set((s) => ({ theme: s.theme === 'punk' ? 'zine' : 'punk' })),
@@ -57,18 +69,21 @@ export const useIssueStore = create<IssueState>()(
           lanternColorIdx: (s.lanternColorIdx + 1) % LANTERN_COLORS.length,
         })),
       select: (id) =>
-        set((s) => ({
-          selectedId: id,
-          view: id ? 'stage' : s.view,
-          foundIds:
-            isCounted(id) && !s.foundIds.includes(id)
-              ? [...s.foundIds, id]
-              : s.foundIds,
-        })),
+        set((s) => {
+          const newlyFound = isCounted(id) && !s.foundIds.includes(id);
+          return {
+            selectedId: id,
+            view: id ? 'stage' : s.view,
+            newlyFound,
+            foundIds: newlyFound ? [...s.foundIds, id] : s.foundIds,
+          };
+        }),
       hover: (hoveredId) => set({ hoveredId }),
       setTerminalOpen: (terminalOpen) => set({ terminalOpen }),
       setIndexOpen: (indexOpen) => set({ indexOpen }),
       setQualityTier: (qualityTier) => set({ qualityTier }),
+      setDeviceTier: (tier) => set({ deviceTier: tier, qualityTier: tier }),
+      setStageReady: (stageReady) => set({ stageReady }),
     }),
     {
       name: 'issue-1',

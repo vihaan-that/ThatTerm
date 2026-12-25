@@ -8,6 +8,7 @@ import {
   type Group,
   type Mesh,
   type ShaderMaterial,
+  type Texture,
 } from 'three';
 import { issue } from '../../../content/issue';
 import { asset } from '../../lib/basePath';
@@ -119,6 +120,9 @@ void main() {
 }
 `;
 
+/** Fills the view from 2 units behind the figure: 7/5 of its size there, and a hair over. */
+const BACKDROP = 1.42;
+
 const haloFragment = /* glsl */ `
 uniform vec3 uField;
 uniform vec3 uHalo;
@@ -137,7 +141,9 @@ void main() {
   // Landscape keeps its wide oval. Portrait undoes the plane's stretch, so the burst is a
   // circle, and 1.45 makes it fade as much by the corners as landscape does.
   bool tall = uAspect < 1.0;
-  vec2 p = vUv - vec2(0.5, tall ? 0.52 : 0.48);
+  // The halo is laid out on a sheet 3 views across.
+  vec2 at = (vUv - 0.5) * ${BACKDROP / 3} + 0.5;
+  vec2 p = at - vec2(0.5, tall ? 0.52 : 0.48);
   if (tall) p *= vec2(uAspect, 1.0) * 1.45;
   float dist = length(vec2(tall ? p.x : p.x * 1.25, p.y));
   float angle = atan(p.y, p.x);
@@ -189,7 +195,7 @@ export function CoverBackdrop() {
     <>
       <color attach="background" args={[theme === 'punk' ? '#04020B' : PALETTE[theme].field]} />
       <mesh position={[0, 0, -2]}>
-        <planeGeometry args={[width * 3, height * 3]} />
+        <planeGeometry args={[width * BACKDROP, height * BACKDROP]} />
         <shaderMaterial
           depthWrite={false}
           uniforms={uniforms}
@@ -201,6 +207,11 @@ export function CoverBackdrop() {
   );
 }
 
+/** Three.js lowers this to what the GPU can do. */
+const sharpen = (map: Texture) => {
+  map.anisotropy = 8;
+};
+
 /** The issue #1 cover's figure, holding out a pick. Goes in front of <CoverBackdrop>. */
 export function CoverScene() {
   const theme = useIssueStore((s) => s.theme);
@@ -208,15 +219,14 @@ export function CoverScene() {
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
   const pointer = useThree((s) => s.pointer);
-  const map = useTexture(asset(issue.cover.art.src));
-  map.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+  const map = useTexture(asset(issue.cover.art.src), sharpen);
   const stage = useRef<Group>(null);
   const material = useRef<ShaderMaterial>(null);
   const burst = useRef<Mesh>(null);
   const strikeAt = useRef(2.5);
 
   useEffect(() => {
-    // Sideways drags tilt the cover. Not undone on unmount: <CameraRig> sets its own.
+    // Sideways drags tilt the cover.
     gl.domElement.style.touchAction = 'pan-y';
     // A lifted finger leaves the pointer where it was, which would hold the tilt.
     const release = (e: PointerEvent) => {
@@ -225,6 +235,7 @@ export function CoverScene() {
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
     return () => {
+      gl.domElement.style.touchAction = '';
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);
     };

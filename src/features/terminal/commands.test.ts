@@ -92,6 +92,8 @@ it('reads the bookshelf from GitHub, and links to it when that fails', async () 
   const fetch = vi.fn().mockResolvedValue(new Response('- Dune'));
   vi.stubGlobal('fetch', fetch);
   expect(await text('bookshelf')).toBe('- Dune');
+  // It gives up in the end, instead of hanging the prompt.
+  expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
 
   fetch.mockResolvedValue(new Response('nope', { status: 404 }));
   expect(await text('bookshelf')).toContain('ThatTerm/blob/main/bookshelf.md');

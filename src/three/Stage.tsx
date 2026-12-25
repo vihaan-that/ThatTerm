@@ -53,7 +53,7 @@ export function Stage() {
   const tier = useIssueStore((s) => s.qualityTier);
 
   useEffect(() => {
-    useIssueStore.getState().setQualityTier(detectTier());
+    useIssueStore.getState().setDeviceTier(detectTier());
   }, []);
 
   if (tier === 'print') return null;

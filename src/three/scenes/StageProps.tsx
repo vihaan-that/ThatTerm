@@ -114,7 +114,7 @@ export function Inked({
           color={color}
           gradientMap={RAMP}
           emissive={emissive ?? '#000000'}
-          emissiveIntensity={0.6}
+          emissiveIntensity={1}
         />
       </mesh>
       <mesh
@@ -227,35 +227,46 @@ uniform vec3 uInk;
 uniform vec3 uGlow;
 varying vec2 vUv;
 
-float alphaAt(vec2 uv) {
-  vec2 inside = step(0.0, uv) * step(uv, vec2(1.0));
-  return texture2D(uMap, uv).a * inside.x * inside.y;
+float inside(vec2 uv) {
+  vec2 within = step(0.0, uv) * step(uv, vec2(1.0));
+  return within.x * within.y;
 }
 
-/** The art's silhouette, grown by a distance in world units. */
-float grow(vec2 uv, float reach) {
-  float a = alphaAt(uv);
-  for (int i = 0; i < 12; i++) {
-    float turn = float(i) * PI2 / 12.0;
-    a = max(a, alphaAt(uv + vec2(cos(turn), sin(turn)) * reach / uSize));
-  }
-  return a;
+/** A fixed mip level, because these reads sit in a branch, where there are no derivatives. */
+float alphaAt(vec2 uv) {
+  return textureLod(uMap, uv, 1.0).a * inside(uv);
 }
 
 void main() {
-  // The line is redrawn 8 times a second, and harder while hot.
-  float redraw = floor(uTime * 8.0);
-  vec2 p = vUv * uSize;
-  vec2 boil = vec2(sin(p.y * 11.0 + redraw * 2.3), sin(p.x * 10.0 + redraw * 3.1));
-  vec2 at = vUv + boil * mix(0.006, 0.018, uHot) / uSize;
+  // The texture has no colour space set, so this is still sRGB.
+  vec4 art = texture2D(uMap, vUv);
+  art.a *= inside(vUv);
 
-  float paper = max(grow(at, 0.03), grow(at, 0.055));
-  float ink = max(paper, grow(at, 0.085));
-  float glow = max(ink, uHot * grow(at, 0.085 + 0.07 * uHot));
+  // The silhouette, grown by a distance in world units: paper, then ink, then the hot glow.
+  // Only the edge needs it, and most of a cutout is solid art.
+  float paper = art.a;
+  float ink = art.a;
+  float glow = art.a;
+  if (art.a < 0.99) {
+    // The line is redrawn 8 times a second, and harder while hot.
+    float redraw = floor(uTime * 8.0);
+    vec2 p = vUv * uSize;
+    vec2 boil = vec2(sin(p.y * 11.0 + redraw * 2.3), sin(p.x * 10.0 + redraw * 3.1));
+    vec2 at = vUv + boil * mix(0.006, 0.018, uHot) / uSize;
+
+    for (int i = 0; i < 8; i++) {
+      float turn = float(i) * PI2 / 8.0;
+      vec2 way = vec2(cos(turn), sin(turn)) / uSize;
+      paper = max(paper, alphaAt(at + way * 0.055));
+      ink = max(ink, alphaAt(at + way * 0.085));
+      if (uHot > 0.01) glow = max(glow, uHot * alphaAt(at + way * (0.085 + 0.07 * uHot)));
+    }
+    ink = max(ink, paper);
+    glow = max(glow, ink);
+  }
   if (glow < 0.01) discard;
 
-  // The texture has no colour space set, so this is still sRGB. Zine: the cover's photocopy.
-  vec4 art = texture2D(uMap, vUv);
+  // Zine: the cover's photocopy.
   float warm = smoothstep(0.35, 0.6, art.r - art.b);
   float grey = smoothstep(0.15, 0.8, dot(art.rgb, vec3(0.299, 0.587, 0.114)));
   vec3 copy = pow(grey, 2.2) * mix(uPaper, uShade, warm);
@@ -263,7 +274,7 @@ void main() {
 
   vec3 color = mix(uGlow, uInk, ink);
   color = mix(color, uPaper, paper);
-  color = mix(color, print, alphaAt(vUv));
+  color = mix(color, print, art.a);
   gl_FragColor = vec4(color, glow);
   #include <colorspace_fragment>
 }
@@ -426,18 +437,22 @@ export function Laptop() {
   const hot = useHot('laptop');
   const colors = PALETTE[useIssueStore((s) => s.theme)];
   const cursor = useRef<Group>(null);
+  const terminalOpen = useIssueStore((s) => s.terminalOpen);
   const [fontReady, setFontReady] = useState(false);
 
+  // The terminal is what fetches Hack. Until then the prompt is in the system's monospace.
   useEffect(() => {
+    if (!terminalOpen && !document.fonts.check('38px Hack')) return;
     const done = () => setFontReady(true);
-    document.fonts.load('44px Hack').then(done, done);
-  }, []);
+    document.fonts.load('38px Hack').then(done, done);
+  }, [terminalOpen]);
 
   const screen = usePainted(`terminal ${fontReady}`, 640, 400, (ctx) => {
     ctx.fillStyle = '#03211f';
     ctx.fillRect(0, 0, 640, 400);
     ctx.fillStyle = TERMINAL_TEAL;
-    ctx.font = '38px Hack, monospace';
+    // Drawing with a font fetches it, so it isn't named until it is here.
+    ctx.font = fontReady ? '38px Hack, monospace' : '38px monospace';
     ctx.fillText(issue.terminal.prompt, 32, 76);
     // Scan lines.
     ctx.fillStyle = 'rgb(0 0 0 / 0.25)';
@@ -485,12 +500,6 @@ export function Laptop() {
               <meshBasicMaterial color={TERMINAL_TEAL} />
             </mesh>
           </group>
-          <pointLight
-            color={TERMINAL_TEAL}
-            intensity={3}
-            distance={4}
-            position={[0, 0, 0.6]}
-          />
         </Inked>
       </group>
     </Prop>
@@ -541,7 +550,6 @@ export function Lantern() {
         hot={hot}
         position-y={-0.7}
       />
-      <pointLight color={color} intensity={30} position={[0, 0, 1]} />
     </Prop>
   );
 }

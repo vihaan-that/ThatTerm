@@ -21,7 +21,14 @@ The site becomes a single comic book issue about Vihaan, built in three.js. Spec
 - Tests: Vitest, Playwright (with axe accessibility checks) and Lighthouse CI budgets. The deploy only runs after the tests pass.
 - `AGENTS.md` and an asset pipeline (`tools/assets`, `tools/ascii`).
 
+- Print and 3D editions can be switched from the index. Devices that can't run 3D, or asked for less motion or data, aren't offered it.
+- Object panels have a Previous button, left and right arrow keys, and a "New find!" stamp.
+- A loading note while the stage is on its way, and one in the terminal while it waits for GitHub (it gives up after 8 seconds).
+
 ### Changed
+- Faster loading: fonts are self-hosted subsets (`app/fonts`), art is re-encoded, and the stage loads after the cover. Phones skip the full-screen print pass.
+- A 3D visit no longer builds the print edition first, and a saved Zine theme no longer flashes Punk.
+- Dragging the cover no longer opens the issue, the index closes when you leave it, and header buttons take 44px taps.
 - Next 12 → Next 16 (App Router, static export); React 18 → 19; Node 16/20 → 24 in local development and CI.
 - Design: Nord colours → two switchable themes, Spider-Punk (sky blue, mask red, voltage yellow, paper, ink) and Xerox Zine (copy paper, toner, fluoro pink, safety yellow); a ransom-note masthead, Dela Gothic One titles and Shantell Sans text, with Hack kept for the terminal; fine Ben-Day halftone, boiling ink lines, misregistered print and tilted panels with hard shadows.
 - The terminal prompt is now `visitor@SpiderPunk:$`; the terminal moves from the main screen into a drawer.

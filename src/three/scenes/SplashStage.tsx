@@ -1,6 +1,6 @@
-import { Float, useTexture } from '@react-three/drei';
+import { Float } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   BackSide,
   BoxGeometry,
@@ -14,7 +14,6 @@ import {
   Vector3,
 } from 'three';
 import { issue } from '../../../content/issue';
-import { asset } from '../../lib/basePath';
 import { useIssueStore, type Theme } from '../../state/issueStore';
 import { Krackle } from '../krackle/Krackle';
 import { PALETTE } from '../palette';
@@ -29,11 +28,6 @@ import {
   useLanternColor,
   usePainted,
 } from './StageProps';
-
-// Fetched while the cover is up, so opening the issue doesn't wait.
-issue.objects.forEach(({ art }) => {
-  if (art) useTexture.preload(asset(art.src));
-});
 
 const BOOK_Y = -2;
 
@@ -290,15 +284,24 @@ function Shards() {
 }
 
 /** The hub: an open comic in the void, with everything it's about floating around it. */
-export function SplashStage() {
+export default function SplashStage() {
   const lantern = useLanternColor();
-  const hover = useIssueStore((s) => s.hover);
+  const frame = useRef(0);
 
-  // Nothing fires pointer-out when the scene goes away.
-  useEffect(() => () => hover(null), [hover]);
+  useEffect(
+    () => () => {
+      const { hover, setStageReady } = useIssueStore.getState();
+      // Nothing fires pointer-out when the scene goes away.
+      hover(null);
+      setStageReady(false);
+    },
+    [],
+  );
 
   useFrame(({ clock }) => {
     inkTime.value = clock.elapsedTime;
+    // By the second frame the first has compiled its shaders and is on screen.
+    if (++frame.current === 2) useIssueStore.getState().setStageReady(true);
   });
 
   return (

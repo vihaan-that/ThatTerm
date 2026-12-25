@@ -9,6 +9,12 @@ function IndexList() {
   const hoveredId = useIssueStore((s) => s.hoveredId);
   const hover = useIssueStore((s) => s.hover);
   const select = useIssueStore((s) => s.select);
+  const setIndexOpen = useIssueStore((s) => s.setIndexOpen);
+  const print = useIssueStore((s) => s.qualityTier === 'print');
+  const deviceTier = useIssueStore((s) => s.deviceTier);
+
+  // A focused item that goes away with the list never blurs.
+  useEffect(() => () => hover(null), [hover]);
 
   return (
     <nav
@@ -24,7 +30,7 @@ function IndexList() {
               type="button"
               onClick={() => {
                 select(id);
-                useIssueStore.getState().setIndexOpen(false);
+                setIndexOpen(false);
               }}
               onFocus={() => hover(id)}
               onBlur={() => hover(null)}
@@ -45,6 +51,22 @@ function IndexList() {
           </li>
         ))}
       </ul>
+      {/* A device that can't run the 3D edition, or asked not to, isn't offered it. */}
+      {deviceTier && deviceTier !== 'print' && (
+        <button
+          type="button"
+          onClick={() => {
+            useIssueStore
+              .getState()
+              .setQualityTier(print ? deviceTier : 'print');
+            setIndexOpen(false);
+            document.getElementById('contents')?.focus();
+          }}
+          className="sticky bottom-0 min-h-11 w-full cursor-pointer border-t-4 border-line bg-surface px-3 text-left font-bold hover:bg-highlight hover:text-ink"
+        >
+          {print ? ui.to3d : ui.toPrint}
+        </button>
+      )}
     </nav>
   );
 }
@@ -57,13 +79,24 @@ export function Chrome() {
   const { setView, setIndexOpen, setTerminalOpen, toggleTheme } =
     useIssueStore.getState();
   const indexToggle = useRef<HTMLButtonElement>(null);
+  const indexArea = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    // Not `theme`: while hydrating that is still the default, and would flash.
+    document.documentElement.dataset.theme = useIssueStore.getState().theme;
   }, [theme]);
 
+  useEffect(() => {
+    if (!indexOpen) return;
+    const onPress = (e: PointerEvent) => {
+      if (!indexArea.current?.contains(e.target as Node)) setIndexOpen(false);
+    };
+    document.addEventListener('pointerdown', onPress);
+    return () => document.removeEventListener('pointerdown', onPress);
+  }, [indexOpen, setIndexOpen]);
+
   return (
-    <header className="fixed inset-x-0 top-0 z-10 flex items-center justify-between gap-2 border-b-4 border-line bg-surface px-2 py-1 text-xs whitespace-nowrap text-on-surface sm:px-6 sm:py-1.5 sm:text-sm">
+    <header className="fixed inset-x-0 top-0 z-10 flex items-center justify-between gap-2 border-b-4 border-line bg-surface px-2 py-1.5 text-xs whitespace-nowrap text-on-surface sm:px-6 sm:text-sm">
       <div className="flex items-center gap-1.5 sm:gap-3">
         <button
           type="button"
@@ -71,7 +104,7 @@ export function Chrome() {
             setView('cover');
             window.scrollTo(0, 0);
           }}
-          className="min-h-8 cursor-pointer font-display text-sm uppercase hover:text-accent sm:min-h-0 sm:text-base"
+          className="thumb min-h-8 cursor-pointer font-display text-sm uppercase hover:text-accent sm:pointer-fine:min-h-0 sm:text-base"
         >
           {cover.name.split(' ')[0]}
         </button>
@@ -83,6 +116,13 @@ export function Chrome() {
 
       <div className="flex items-center gap-1 sm:gap-2">
         <div
+          ref={indexArea}
+          onBlur={({ currentTarget, relatedTarget }) => {
+            // Null when nothing takes focus: Safari does that for every click on a button.
+            if (relatedTarget && !currentTarget.contains(relatedTarget)) {
+              setIndexOpen(false);
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key !== 'Escape' || !indexOpen) return;
             indexToggle.current?.focus();
@@ -95,7 +135,7 @@ export function Chrome() {
             aria-expanded={indexOpen}
             aria-controls="room-index"
             onClick={() => setIndexOpen(!indexOpen)}
-            className="min-h-8 cursor-pointer border-2 border-line px-1.5 py-0.5 font-bold hover:bg-highlight hover:text-ink sm:min-h-0 sm:px-2.5"
+            className="thumb min-h-8 cursor-pointer border-2 border-line px-1.5 py-0.5 font-bold hover:bg-highlight hover:text-ink sm:pointer-fine:min-h-0 sm:px-2.5"
           >
             {ui.index}
           </button>
@@ -104,14 +144,14 @@ export function Chrome() {
         <button
           type="button"
           onClick={toggleTheme}
-          className="min-h-8 cursor-pointer border-2 border-line px-1.5 py-0.5 font-bold hover:bg-highlight hover:text-ink sm:min-h-0 sm:px-2.5"
+          className="thumb min-h-8 cursor-pointer border-2 border-line px-1.5 py-0.5 font-bold hover:bg-highlight hover:text-ink sm:pointer-fine:min-h-0 sm:px-2.5"
         >
           {theme === 'punk' ? ui.toZine : ui.toPunk}
         </button>
         <button
           type="button"
           onClick={() => setTerminalOpen(true)}
-          className="min-h-8 cursor-pointer border-2 border-line bg-highlight px-1.5 py-0.5 font-bold text-ink hover:bg-accent hover:text-paper sm:min-h-0 sm:px-2.5"
+          className="thumb min-h-8 cursor-pointer border-2 border-line bg-highlight px-1.5 py-0.5 font-bold text-ink hover:bg-accent hover:text-paper sm:pointer-fine:min-h-0 sm:px-2.5"
         >
           {ui.openTerminal}
         </button>

@@ -40,6 +40,6 @@ export const FRAME: Record<
   { center: Point; halfWidth: number; halfHeight: number }
 > = {
   wide: { center: [0, 0.7, 0], halfWidth: 6.8, halfHeight: 4.6 },
-  // Loose, because the header covers the top 44px of a phone.
+  // Loose, because the header covers the top 48px of a phone.
   tall: { center: [0, 0.6, 0], halfWidth: 3.4, halfHeight: 8.6 },
 };

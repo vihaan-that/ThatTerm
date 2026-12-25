@@ -1,3 +1,4 @@
+import { EffectComposer } from '@react-three/postprocessing';
 import { Effect, EffectAttribute } from 'postprocessing';
 import { useLayoutEffect, useState } from 'react';
 import { Uniform, type WebGLRenderer } from 'three';
@@ -40,8 +41,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 }
 `;
 
+const CELL_PX = 6;
+
 class ComicEffectImpl extends Effect {
-  private cellPx = 6;
   private shiftPx = 0;
 
   constructor() {
@@ -60,25 +62,28 @@ class ComicEffectImpl extends Effect {
   configure(theme: Theme, tier: QualityTier) {
     this.uniforms.get('inkColor')!.value = PALETTE[theme].line;
     this.uniforms.get('shadeColor')!.value = PALETTE[theme].shade;
-    this.cellPx = tier === 'low' ? 5 : 6;
     this.shiftPx = tier === 'high' ? 1 : 0;
   }
 
   /** Sizes are in CSS pixels; the shader works in device pixels. */
   update(renderer: WebGLRenderer) {
     const dpr = renderer.getPixelRatio();
-    this.uniforms.get('dotCell')!.value = this.cellPx * dpr;
+    this.uniforms.get('dotCell')!.value = CELL_PX * dpr;
     this.uniforms.get('plateShift')!.value = this.shiftPx * dpr;
   }
 }
 
-/** Ben-Day shadows and slipped colour plates. Goes inside <EffectComposer>. */
-export function ComicEffect() {
+/** The full-screen print pass: Ben-Day shadows and slipped colour plates. Too dear for phones. */
+export default function ComicPass() {
   const theme = useIssueStore((s) => s.theme);
   const tier = useIssueStore((s) => s.qualityTier);
   const [effect] = useState(() => new ComicEffectImpl());
 
   useLayoutEffect(() => effect.configure(theme, tier), [effect, theme, tier]);
 
-  return tier === 'print' ? null : <primitive object={effect} />;
+  return (
+    <EffectComposer>
+      <primitive object={effect} />
+    </EffectComposer>
+  );
 }

@@ -96,6 +96,7 @@ export interface Issue {
     notFound: string;
     gotoUsage: string;
     opening: string;
+    fetching: string;
     fetchFailed: string;
     /** Easter eggs: a canned line, and sometimes a page that opens with it. */
     replies: Record<
@@ -108,11 +109,18 @@ export interface Issue {
     skipLink: string;
     index: string;
     found: string;
+    /** Stamped on an object's panel the first time it is opened. */
+    newFind: string;
+    previous: string;
     next: string;
     close: string;
     openTerminal: string;
     toZine: string;
     toPunk: string;
+    toPrint: string;
+    to3d: string;
+    /** While the stage is still on its way. */
+    loading: string;
     privateProject: string;
     nextIssue: string;
   };

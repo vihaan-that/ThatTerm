@@ -14,17 +14,12 @@ const PANELS = [
 ];
 const TINTS = ['bg-field', 'bg-highlight', 'bg-accent', 'bg-muted'];
 
-/** The print edition: the whole issue as a plain page. Must not import three.js. */
-export function PrintStage() {
+/** All 13 objects and the letters page. */
+export function PrintObjects() {
   const select = useIssueStore((s) => s.select);
 
   return (
     <>
-      <div className="relative">
-        <CoverArt />
-        <CoverOverlay />
-      </div>
-
       <section
         id="objects"
         tabIndex={-1}
@@ -44,7 +39,7 @@ export function PrintStage() {
               className={`relative flex flex-col border-4 border-line bg-surface text-on-surface focus-within:bg-highlight focus-within:text-ink hover:bg-highlight hover:text-ink ${PANELS[i]}`}
             >
               <div
-                className={`halftone grid h-56 border-b-4 border-line p-3 ${TINTS[i % TINTS.length]}`}
+                className={`halftone grid h-56 grid-rows-1 place-items-center border-b-4 border-line p-3 ${TINTS[i % TINTS.length]}`}
               >
                 <ObjectArt object={object} />
               </div>
@@ -72,6 +67,19 @@ export function PrintStage() {
         <p>{issue.letters.intro}</p>
         <Letters />
       </footer>
+    </>
+  );
+}
+
+/** The print edition: the whole issue as a plain page. Must not import three.js. */
+export function PrintStage() {
+  return (
+    <>
+      <div className="relative">
+        <CoverArt />
+        <CoverOverlay />
+      </div>
+      <PrintObjects />
     </>
   );
 }
