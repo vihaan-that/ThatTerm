@@ -137,7 +137,7 @@ export function TerminalDrawer() {
                   {art && (
                     <pre
                       aria-hidden
-                      className="max-w-full overflow-x-auto font-terminal text-[clamp(5px,1.1vw,11px)] leading-none"
+                      className="max-w-full overflow-x-auto font-terminal text-[min(1.1vw,11px)] leading-none"
                     >
                       {art}
                     </pre>

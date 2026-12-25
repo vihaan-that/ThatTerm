@@ -126,7 +126,7 @@ function Panel({ object }: { object: StageObject }) {
   return (
     <Modal aria-labelledby="panel-title" onClose={() => select(null)}>
       <article className="hard-shadow w-full max-w-xl border-4 border-line bg-surface text-on-surface max-sm:mt-auto motion-safe:animate-slam sm:m-auto sm:-rotate-1">
-        <div className="halftone flex h-56 items-center justify-center overflow-hidden border-b-4 border-line bg-field p-3 sm:h-64">
+        <div className="halftone flex h-40 items-center justify-center overflow-hidden border-b-4 border-line bg-field p-3 sm:h-64">
           <ObjectArt object={object} />
         </div>
 

@@ -29,7 +29,7 @@ export function PrintStage() {
         id="objects"
         tabIndex={-1}
         aria-labelledby="objects-title"
-        className="mx-auto max-w-6xl scroll-mt-28 px-4 py-12 sm:scroll-mt-16"
+        className="mx-auto max-w-6xl scroll-mt-16 px-4 py-12"
       >
         <h2
           id="objects-title"

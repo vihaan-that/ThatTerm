@@ -14,8 +14,8 @@ function IndexList() {
     <nav
       id="room-index"
       aria-label={ui.index}
-      // Hangs off the whole bar: on phones the bar wraps and its button is on the left.
-      className="hard-shadow absolute top-full right-3 max-h-[70svh] w-72 overflow-y-auto border-4 border-line bg-surface text-on-surface"
+      // Hangs off the whole bar: on phones its button is too far left for the list to fit under it.
+      className="hard-shadow absolute top-full right-3 max-h-[70svh] w-72 overflow-y-auto border-4 border-line bg-surface text-sm text-on-surface"
     >
       <ul>
         {counted.map(({ id, name }) => (
@@ -63,26 +63,26 @@ export function Chrome() {
   }, [theme]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b-4 border-line bg-surface px-3 py-1.5 text-sm text-on-surface sm:px-6">
-      <div className="flex items-center gap-3">
+    <header className="fixed inset-x-0 top-0 z-10 flex items-center justify-between gap-2 border-b-4 border-line bg-surface px-2 py-1 text-xs whitespace-nowrap text-on-surface sm:px-6 sm:py-1.5 sm:text-sm">
+      <div className="flex items-center gap-1.5 sm:gap-3">
         <button
           type="button"
           onClick={() => {
             setView('cover');
             window.scrollTo(0, 0);
           }}
-          className="cursor-pointer font-display text-base uppercase hover:text-accent"
+          className="min-h-8 cursor-pointer font-display text-sm uppercase hover:text-accent sm:min-h-0 sm:text-base"
         >
           {cover.name.split(' ')[0]}
         </button>
-        <p className="border-2 border-line bg-ink px-2 py-0.5 text-xs font-bold text-paper">
-          {ui.found} {found} / {counted.length}
+        <p className="border-2 border-line bg-ink px-1.5 py-0.5 text-xs font-bold text-paper max-[359px]:sr-only sm:px-2">
+          <span className="sr-only sm:not-sr-only">{ui.found} </span>
+          {found} / {counted.length}
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <div
-          className="relative"
           onKeyDown={(e) => {
             if (e.key !== 'Escape' || !indexOpen) return;
             indexToggle.current?.focus();
@@ -95,7 +95,7 @@ export function Chrome() {
             aria-expanded={indexOpen}
             aria-controls="room-index"
             onClick={() => setIndexOpen(!indexOpen)}
-            className="cursor-pointer border-2 border-line px-2.5 py-0.5 font-bold hover:bg-highlight hover:text-ink"
+            className="min-h-8 cursor-pointer border-2 border-line px-1.5 py-0.5 font-bold hover:bg-highlight hover:text-ink sm:min-h-0 sm:px-2.5"
           >
             {ui.index}
           </button>
@@ -104,14 +104,14 @@ export function Chrome() {
         <button
           type="button"
           onClick={toggleTheme}
-          className="cursor-pointer border-2 border-line px-2.5 py-0.5 font-bold hover:bg-highlight hover:text-ink"
+          className="min-h-8 cursor-pointer border-2 border-line px-1.5 py-0.5 font-bold hover:bg-highlight hover:text-ink sm:min-h-0 sm:px-2.5"
         >
           {theme === 'punk' ? ui.toZine : ui.toPunk}
         </button>
         <button
           type="button"
           onClick={() => setTerminalOpen(true)}
-          className="cursor-pointer border-2 border-line bg-highlight px-2.5 py-0.5 font-bold text-ink hover:bg-accent hover:text-paper"
+          className="min-h-8 cursor-pointer border-2 border-line bg-highlight px-1.5 py-0.5 font-bold text-ink hover:bg-accent hover:text-paper sm:min-h-0 sm:px-2.5"
         >
           {ui.openTerminal}
         </button>

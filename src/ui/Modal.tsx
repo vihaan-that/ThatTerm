@@ -29,7 +29,7 @@ export function Modal({
       role="dialog"
       aria-modal="true"
       {...label}
-      className="halftone fixed inset-0 flex h-dvh max-h-none w-screen max-w-none overflow-y-auto overscroll-contain bg-line/60"
+      className="halftone fixed inset-0 flex h-dvh max-h-none w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-line/60"
       onClose={({ currentTarget }) => {
         // This event comes late: by then the dialog may be gone, or open again.
         if (currentTarget.isConnected && !currentTarget.open) onClose();

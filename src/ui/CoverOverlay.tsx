@@ -63,14 +63,14 @@ function Masthead() {
   );
 }
 
-/** Sits exactly where the 3D cover will be, so it can stand in for it. */
+/** Sits where the 3D cover will be, so it can stand in for it. Portrait insets: see <CoverScene>. */
 export function CoverArt() {
   return (
     <img
       src={asset(art.src)}
       alt={art.alt}
       fetchPriority="high"
-      className="photocopy absolute inset-0 m-auto h-[94%] max-w-[94%] object-contain"
+      className="photocopy absolute inset-0 m-auto h-[94%] max-w-[94%] object-contain portrait:mt-[110px] portrait:h-[calc(100%-290px)] portrait:max-w-[92%]"
     />
   );
 }
@@ -102,32 +102,32 @@ export function CoverOverlay() {
   }, [print]);
 
   return (
-    <div className="pointer-events-none relative flex min-h-svh flex-col gap-2 pt-14 pb-5 sm:pt-14">
-      <p className="flex justify-between gap-4 border-y-4 border-line bg-surface px-4 py-1 font-display text-xs text-on-surface sm:text-sm">
+    <div className="pointer-events-none relative flex min-h-svh flex-col gap-2 pt-14 pb-4 sm:pb-5">
+      <p className="flex justify-between gap-2 border-y-4 border-line bg-surface px-3 py-1 font-display text-[min(0.75rem,2.6vw)] whitespace-nowrap text-on-surface sm:gap-4 sm:px-4 sm:text-sm">
         <span>{tradeDress.issue}</span>
         <span>{tradeDress.date}</span>
         <span>{tradeDress.price}</span>
       </p>
       <Masthead />
 
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-5 px-4 pt-40 sm:px-8 landscape:pt-0">
-        <p className="hard-shadow pointer-events-auto max-w-xs -rotate-2 border-4 border-line bg-surface px-4 py-2 text-on-surface">
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-3 px-3 pt-40 sm:gap-x-4 sm:gap-y-5 sm:px-8 landscape:pt-0">
+        <p className="hard-shadow pointer-events-auto -rotate-1 border-4 border-line bg-surface px-3 py-1.5 text-sm leading-snug text-on-surface sm:max-w-xs sm:-rotate-2 sm:px-4 sm:py-2 sm:text-base sm:leading-normal lg:text-lg lg:leading-normal">
           {coverLine}
         </p>
         <button
           type="button"
           onClick={openIssue}
-          className="hard-shadow pointer-events-auto cursor-pointer border-4 border-line bg-accent px-6 py-3 font-display text-2xl text-paper hover:bg-highlight hover:text-ink active:translate-1 active:shadow-none"
+          className="hard-shadow pointer-events-auto cursor-pointer border-4 border-line bg-accent px-3 py-2.5 font-display text-base text-paper sm:px-6 sm:py-3 sm:text-2xl hover:bg-highlight hover:text-ink active:translate-1 active:shadow-none"
         >
           {open}
         </button>
         <a
           href={barcode.href}
-          className="pointer-events-auto border-4 border-line bg-surface p-2 text-center text-xs font-bold text-on-surface no-underline hover:bg-highlight hover:text-ink"
+          className="pointer-events-auto border-4 border-line bg-surface p-1.5 text-center text-[11px] font-bold text-on-surface no-underline sm:p-2 sm:text-xs hover:bg-highlight hover:text-ink"
         >
           <span
             aria-hidden
-            className="mb-1 block h-10 w-32 bg-[repeating-linear-gradient(90deg,var(--line)_0_2px,transparent_2px_5px,var(--line)_5px_6px,transparent_6px_8px,var(--line)_8px_12px,transparent_12px_14px)]"
+            className="mx-auto mb-1 block h-6 w-24 sm:h-10 sm:w-32 bg-[repeating-linear-gradient(90deg,var(--line)_0_2px,transparent_2px_5px,var(--line)_5px_6px,transparent_6px_8px,var(--line)_8px_12px,transparent_12px_14px)]"
           />
           {barcode.label}
         </a>

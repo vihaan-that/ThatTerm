@@ -4,7 +4,7 @@ import { Suspense, useEffect } from 'react';
 import { useIssueStore, type QualityTier } from '../state/issueStore';
 import { ComicEffect } from './effects/ComicEffect';
 import { CameraRig } from './rig/CameraRig';
-import { CoverScene } from './scenes/CoverScene';
+import { CoverBackdrop, CoverScene } from './scenes/CoverScene';
 import { SplashStage } from './scenes/SplashStage';
 
 const MAX_DPR: Record<QualityTier, number> = {
@@ -47,6 +47,8 @@ export default function StageCanvas({
     >
       <ContextLoss onLost={onContextLost} />
       <CameraRig />
+      {/* Outside <Suspense>: the canvas is opaque, so it would be black until the art loads. */}
+      {view === 'cover' && <CoverBackdrop />}
       <Suspense>
         {view === 'cover' ? <CoverScene /> : <SplashStage />}
       </Suspense>
